@@ -2,11 +2,121 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Numerical Problem</title>
+  <title>Numerical Problem #1 — Diode-Resistor Operating Point</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 16px; line-height: 1.6; color: #1e293b; }
+    h1, h2 { color: #0f172a; border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; }
+    .box { background: #f8fafc; border-left: 4px solid #1d4ed8; padding: 12px 16px; margin: 14px 0; font-family: Consolas, monospace; font-size: 0.95em; }
+    table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 0.93em; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: right; }
+    th { background: #eff6ff; color: #0f172a; }
+    td:first-child, th:first-child { text-align: center; }
+    img { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; margin: 12px 0; }
+    .note { background: #f0fdf4; border: 1px solid #86efac; padding: 12px 16px; border-radius: 6px; margin: 14px 0; }
+  </style>
 </head>
-<body style="font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto;">
-  <h1>Numerical Problem</h1>
-  <p>Placeholder page — will be updated with my assigned numerical problem.</p>
+<body>
+  <h1>Numerical Problem #1 — Diode–Resistor Operating Point</h1>
+  <p><strong>Course:</strong> EEE213 &nbsp;|&nbsp; <strong>Method:</strong> Scalar Newton–Raphson &nbsp;|&nbsp; <strong>Script:</strong> <code>python code/numerical.py</code></p>
+
+  <h2>1. Problem Statement</h2>
+  <ul>
+    <li><strong>Model and assumptions:</strong> A constant DC voltage source <em>V<sub>S</sub></em> in series with a linear resistor <em>R</em> and a silicon pn-junction diode in steady state. The diode follows the Shockley equation. Assumptions: constant room temperature (<em>T</em> = 300 K), negligible diode series resistance and reverse breakdown, ideal wires, and steady-state DC operation.</li>
+    <li><strong>Unknowns (with units):</strong> Diode voltage <em>V<sub>D</sub></em> (V) and diode current <em>I<sub>D</sub></em> (A).</li>
+    <li><strong>Parameters (with units and sources):</strong>
+      <ul>
+        <li><em>V<sub>S</sub></em> = 5.0 V, <em>R</em> = 1000 &Omega; (stated circuit assumptions)</li>
+        <li><em>I<sub>S</sub></em> = 10<sup>&minus;12</sup> A, ideality factor <em>n</em> = 1 (textbook silicon diode values, Sedra &amp; Smith)</li>
+        <li><em>V<sub>T</sub></em> = 0.02585 V at <em>T</em> = 300 K (thermal voltage <em>kT/q</em>)</li>
+      </ul>
+    </li>
+    <li><strong>Governing equation:</strong> By Kirchhoff's Current Law (KCL), diode current equals resistor current:
+      <div class="box">I<sub>S</sub> &middot; (exp(V<sub>D</sub> / (n &middot; V<sub>T</sub>)) &minus; 1) &minus; (V<sub>S</sub> &minus; V<sub>D</sub>) / R = 0</div>
+      Once <em>V<sub>D</sub></em> is known, <em>I<sub>D</sub> = (V<sub>S</sub> &minus; V<sub>D</sub>) / R</em>.
+    </li>
+    <li><strong>Question:</strong> Find the steady-state DC operating point (<em>V<sub>D</sub></em>, <em>I<sub>D</sub></em>) of the circuit.</li>
+  </ul>
+
+  <h2>2. Derivation</h2>
+  <p>We define the KCL residual function <em>f(V<sub>D</sub>)</em> in <strong>Amperes (A)</strong>. A positive residual means the trial diode current exceeds the resistor current; balance is reached when <em>f(V<sub>D</sub>) = 0</em>:</p>
+  <div class="box">
+    f(V<sub>D</sub>) = I<sub>S</sub> &middot; (exp(V<sub>D</sub> / (n &middot; V<sub>T</sub>)) &minus; 1) &minus; (V<sub>S</sub> &minus; V<sub>D</sub>) / R &nbsp;&nbsp;[A]
+  </div>
+  <p>Differentiating term by term with respect to <em>V<sub>D</sub></em> by hand gives the analytical derivative (dynamic conductance, in <strong>A/V</strong>):</p>
+  <div class="box">
+    f'(V<sub>D</sub>) = (I<sub>S</sub> / (n &middot; V<sub>T</sub>)) &middot; exp(V<sub>D</sub> / (n &middot; V<sub>T</sub>)) + 1 / R &nbsp;&nbsp;[A/V]
+  </div>
+  <p>Because both terms are strictly positive for all real <em>V<sub>D</sub></em>, <em>f(V<sub>D</sub>)</em> is strictly increasing and has exactly one real root.</p>
+
+  <h2>3. Method</h2>
+  <ul>
+    <li><strong>Algorithm:</strong> Scalar Newton–Raphson iteration:
+      <div class="box">&Delta;V<sub>D</sub> = &minus;f(V<sub>D</sub><sup>(k)</sup>) / f'(V<sub>D</sub><sup>(k)</sup>), &nbsp;&nbsp; V<sub>D</sub><sup>(k+1)</sup> = V<sub>D</sub><sup>(k)</sup> + &Delta;V<sub>D</sub></div>
+    </li>
+    <li><strong>Initial guess:</strong> <em>V<sub>D</sub><sup>(0)</sup></em> = 0.70 V (typical silicon diode forward drop).</li>
+    <li><strong>Convergence criterion:</strong> Stop when <strong>both</strong> |<em>f(V<sub>D</sub>)</em>| &lt; 10<sup>&minus;10</sup> A <strong>and</strong> |&Delta;<em>V<sub>D</sub></em>| &lt; 10<sup>&minus;10</sup> V, with a safety cap of 50 iterations.</li>
+  </ul>
+
+  <h2>4. Results</h2>
+  <div class="note">
+    <strong>Converged Operating Point (10 iterations):</strong>
+    <em>V<sub>D</sub></em> = <strong>0.57414734 V</strong> &nbsp;|&nbsp;
+    <em>I<sub>D</sub></em> = <strong>4.425853 mA</strong> (0.00442585 A) &nbsp;|&nbsp;
+    Final residual |<em>f(V<sub>D</sub>)</em>| = 8.674 &times; 10<sup>&minus;19</sup> A
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Iteration <em>k</em></th>
+        <th><em>V<sub>D</sub></em> (V)</th>
+        <th>Residual <em>f(V<sub>D</sub>)</em> (A)</th>
+        <th>Step |&Delta;<em>V<sub>D</sub></em>| (V)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>0</td><td>0.70000000</td><td>5.717e-01</td><td>&mdash;</td></tr>
+      <tr><td>1</td><td>0.67434414</td><td>2.092e-01</td><td>2.566e-02</td></tr>
+      <tr><td>2</td><td>0.64902099</td><td>7.580e-02</td><td>2.532e-02</td></tr>
+      <tr><td>3</td><td>0.62458211</td><td>2.677e-02</td><td>2.444e-02</td></tr>
+      <tr><td>4</td><td>0.60238258</td><td>8.796e-03</td><td>2.220e-02</td></tr>
+      <tr><td>5</td><td>0.58518243</td><td>2.368e-03</td><td>1.720e-02</td></tr>
+      <tr><td>6</td><td>0.57619268</td><td>3.665e-04</td><td>8.990e-03</td></tr>
+      <tr><td>7</td><td>0.57422574</td><td>1.352e-05</td><td>1.967e-03</td></tr>
+      <tr><td>8</td><td>0.57414746</td><td>2.034e-08</td><td>7.828e-05</td></tr>
+      <tr><td>9</td><td>0.57414734</td><td>4.618e-14</td><td>1.181e-07</td></tr>
+      <tr><td><strong>10</strong></td><td><strong>0.57414734</strong></td><td><strong>8.674e-19</strong></td><td><strong>2.682e-13</strong></td></tr>
+    </tbody>
+  </table>
+  <p><em>Note:</em> At iteration 9, |<em>f(V<sub>D</sub>)</em>| is already below 10<sup>&minus;10</sup> A, while |&Delta;<em>V<sub>D</sub></em>| is still 1.18 &times; 10<sup>&minus;7</sup> V. Checking both conditions ensures accuracy in <em>V<sub>D</sub></em> itself; iterations 6&ndash;10 show classic quadratic convergence.</p>
+
+  <img src="numerical_convergence.png" alt="Diode-Resistor Operating Point and Newton-Raphson Convergence">
+
+  <h2>5. Verification</h2>
+  <h3>5.1 Finite-Difference Derivative Check</h3>
+  <p>To confirm our hand-derived <em>f'(V<sub>D</sub>)</em>, we compare it against the forward finite difference [<em>f(V<sub>D</sub> + h) &minus; f(V<sub>D</sub>)</em>] / <em>h</em> at <em>V<sub>D</sub></em> = 0.60 V with <em>h</em> = 10<sup>&minus;6</sup> V:</p>
+  <div class="box">
+    Analytical f'(0.60 V)       = 0.46645274 A/V<br>
+    Finite-difference approx    = 0.46646174 A/V<br>
+    Absolute difference         = 9.003e-06 A/V (order O(h), confirms correct derivative)
+  </div>
+
+  <h3>5.2 Independent Check (Bisection Method)</h3>
+  <p>Using a completely derivative-free bisection solver on the bracket [0.0 V, 1.0 V] until half-interval width &lt; 10<sup>&minus;12</sup> V (39 iterations):</p>
+  <div class="box">
+    Bisection result:          V_D = 0.57414734 V,  I_D = 4.425853 mA<br>
+    |V_D,Newton - V_D,Bisect| = 8.740e-13 V<br>
+    |I_D,Newton - I_D,Bisect| = 8.743e-16 A<br>
+    KVL check |V_S - V_D - I_D*R| = 0.000e+00 V
+  </div>
+  <p>Both independent methods agree to better than 10<sup>&minus;12</sup> V.</p>
+
+  <h2>6. Interpretation</h2>
+  <ul>
+    <li><strong>Physical meaning:</strong> In forward bias, the diode drops <strong>0.5741 V</strong> while the remaining <strong>4.4259 V</strong> drops across the 1 k&Omega; resistor, establishing a steady current of <strong>4.43 mA</strong>. Compared to the textbook 0.7 V constant-voltage-drop rule of thumb (which estimates 4.30 mA), the Shockley model gives a slightly lower diode voltage and 0.13 mA higher current because the current is relatively modest (~4.4 mA).</li>
+    <li><strong>Model limitation:</strong> The model assumes a fixed junction temperature of <em>T</em> = 300 K and neglects internal diode series resistance <em>R<sub>s</sub></em>. In a real circuit, self-heating increases <em>I<sub>S</sub></em> and <em>V<sub>T</sub></em> (lowering <em>V<sub>D</sub></em> by roughly &minus;2 mV/K), and at higher currents <em>R<sub>s</sub></em> adds an extra linear voltage drop.</li>
+  </ul>
+
   <p><a href="index.html">&larr; Back to Home</a></p>
 </body>
 </html>
