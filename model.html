@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data &amp; ML Models — EEE213 Term Project</title>
+  <style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px; line-height: 1.6; color: #1e293b; background: #f8fafc; }
+  header { border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 24px; }
+  nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  nav a { text-decoration: none; background: #1e293b; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 14px; }
+  nav a:hover { background: #334155; }
+  section { background: #fff; padding: 20px 24px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 20px; }
+  h1, h2, h3 { color: #0f172a; margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  th { background: #f1f5f9; }
+  code, pre { background: #f1f5f9; border-radius: 6px; font-family: Consolas, monospace; }
+  code { padding: 2px 6px; }
+  pre { padding: 12px; overflow-x: auto; }
+  img { max-width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .caption { font-size: 13px; color: #475569; margin-top: 6px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Machine Learning Comparison — Airfoil Self-Noise</h1>
+    
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="numerical.html">Numerical Problem</a>
+    <a href="model.html">Data &amp; ML Models</a>
+    <a href="presentation.html">Presentation</a>
+    <a href="code.html">Code &amp; Reproduction</a>
+  </nav>
+
+  </header>
+
+  <section>
+    <h2>1. Dataset, Source &amp; Licence</h2>
+    <ul>
+      <li><strong>Name:</strong> Airfoil Self-Noise (NASA wind-tunnel tests of NACA 0012 airfoils)</li>
+      <li><strong>Source:</strong> <a href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">UCI Machine Learning Repository (Dataset ID 291)</a></li>
+      <li><strong>Licence:</strong> CC BY 4.0</li>
+      <li><strong>Size:</strong> 1,503 rows (count), 5 numerical input features, 0 missing values</li>
+      <li><strong>Features (with units):</strong> Frequency (Hz), Angle of attack (degrees), Chord length (m), Free-stream velocity (m/s), Suction side displacement thickness (m)</li>
+      <li><strong>Target (with unit):</strong> Scaled sound pressure level (dB)</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Experimental Setup &amp; Leakage Prevention</h2>
+    <p>The dataset is split once into <strong>1,202 training rows (80%)</strong> and <strong>301 test rows (20%)</strong> using fixed random seed <code>42</code>. All hyperparameter tuning uses <strong>5-fold cross-validation</strong> (shuffled, seed = 42) on the training set only, optimizing Mean Absolute Error (MAE, in dB).</p>
+    <ul>
+      <li><strong>Linear Regression:</strong> Baseline linear model with no tuned hyperparameters.</li>
+      <li><strong>k-Nearest Neighbours (k-NN):</strong> Feature standardization (<code>StandardScaler</code>) is placed inside a scikit-learn <code>Pipeline</code> so scaling parameters are fit only on training folds. Candidate values <code>k &isin; {3, 5, 7, 9, 11, 15}</code> were evaluated by 5-fold CV; <code>n_neighbors = 3</code> gave the lowest CV MAE.</li>
+      <li><strong>Random Forest:</strong> Ensemble of <code>n_estimators = 200</code> trees (seed = 42). Candidate depths <code>max_depth &isin; {None, 10, 15, 20}</code> were evaluated by 5-fold CV; <code>max_depth = None</code> gave the lowest CV MAE.</li>
+    </ul>
+    <p>Each selected model was refit on all 1,202 training rows and evaluated <strong>once</strong> on the held-out 301 test rows.</p>
+  </section>
+
+  <section>
+    <h2>3. Model Comparison Results</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Tuned Hyperparameters</th>
+          <th>5-Fold CV MAE (Train, dB)</th>
+          <th>Test MAE (dB)</th>
+          <th>Test RMSE (dB)</th>
+          <th>Test R&sup2; (dimensionless)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Linear Regression</td>
+          <td>none</td>
+          <td>3.791 &plusmn; 0.255</td>
+          <td>3.672</td>
+          <td>4.704</td>
+          <td>0.5583</td>
+        </tr>
+        <tr>
+          <td>k-NN</td>
+          <td>n_neighbors = 3 (with StandardScaler)</td>
+          <td>2.360 &plusmn; 0.199</td>
+          <td>2.046</td>
+          <td>2.772</td>
+          <td>0.8466</td>
+        </tr>
+        <tr>
+          <td><strong>Random Forest</strong></td>
+          <td><strong>max_depth = None, n_estimators = 200</strong></td>
+          <td><strong>1.411 &plusmn; 0.103</strong></td>
+          <td><strong>1.300</strong></td>
+          <td><strong>1.811</strong></td>
+          <td><strong>0.9346</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <p><img src="model_comparison.png" alt="Test MAE comparison of Linear Regression, k-NN, and Random Forest"></p>
+    <p class="caption"><strong>Figure:</strong> Test-set Mean Absolute Error (y-axis, in dB) for Linear Regression (3.67 dB), k-NN with k = 3 (2.05 dB), and Random Forest with max_depth = None (1.30 dB) evaluated on 301 held-out test rows. Nonlinear models substantially reduce prediction error compared to the linear baseline.</p>
+  </section>
+
+  <section>
+    <h2>4. Interpretation &amp; Limitations</h2>
+    <p><strong>Physical finding:</strong> Airfoil self-noise depends nonlinearly on frequency, angle of attack, and boundary-layer thickness. Linear regression captures only global linear trends (Test R&sup2; = 0.5583, Test MAE = 3.672 dB). Scaled k-NN (k = 3) captures local neighborhoods and cuts Test MAE to 2.046 dB (R&sup2; = 0.8466). Random Forest captures multi-feature interactions best, achieving Test MAE = 1.300 dB and Test R&sup2; = 0.9346, consistent with its lowest 5-fold CV error (1.411 &plusmn; 0.103 dB).</p>
+    <p><strong>Limitation:</strong> Because the dataset comes from controlled NASA wind-tunnel tests on a limited set of NACA 0012 airfoil sizes and flow speeds, tree-based models like Random Forest cannot extrapolate reliably beyond the observed aerodynamic range or to different airfoil profiles.</p>
+  </section>
+
+  <section>
+    <h2>5. Sources &amp; AI-Use Statement</h2>
+    <p><strong>Sources:</strong> Brooks, Pope, and Marcolini (1989), NASA Airfoil Self-Noise dataset via <a href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">UCI Machine Learning Repository</a> (CC BY 4.0); scikit-learn documentation.</p>
+    <p><strong>AI-use statement:</strong> Google Gemini assisted with structuring <code>code/model.py</code> and drafting HTML text. All numbers above were generated directly by running <code>python code/model.py</code> locally (Python 3.14.7, NumPy 2.5.5, scikit-learn 1.9.1, Matplotlib 3.11.2).</p>
+  </section>
+</body>
+</html>

@@ -2,11 +2,74 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Code</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code &amp; Reproduction — EEE213 Term Project</title>
+  <style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px; line-height: 1.6; color: #1e293b; background: #f8fafc; }
+  header { border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 24px; }
+  nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  nav a { text-decoration: none; background: #1e293b; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 14px; }
+  nav a:hover { background: #334155; }
+  section { background: #fff; padding: 20px 24px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 20px; }
+  h1, h2, h3 { color: #0f172a; margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  th { background: #f1f5f9; }
+  code, pre { background: #f1f5f9; border-radius: 6px; font-family: Consolas, monospace; }
+  code { padding: 2px 6px; }
+  pre { padding: 12px; overflow-x: auto; }
+  img { max-width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .caption { font-size: 13px; color: #475569; margin-top: 6px; }
+</style>
 </head>
-<body style="font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto;">
-  <h1>Code</h1>
-  <p>Placeholder page — source code scripts (such as <code>lab/w09.py</code>) are stored in this repository.</p>
-  <p><a href="index.html">&larr; Back to Home</a></p>
+<body>
+  <header>
+    <h1>Code &amp; Reproduction Guide</h1>
+    
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="numerical.html">Numerical Problem</a>
+    <a href="model.html">Data &amp; ML Models</a>
+    <a href="presentation.html">Presentation</a>
+    <a href="code.html">Code &amp; Reproduction</a>
+  </nav>
+
+  </header>
+
+  <section>
+    <h2>1. Repository &amp; Scripts</h2>
+    <ul>
+      <li><strong>GitHub Repository:</strong> <a href="https://github.com/fikricetinkaya0-design/eee213-lab9">https://github.com/fikricetinkaya0-design/eee213-lab9</a></li>
+      <li><strong>Numerical Script:</strong> <code>code/numerical.py</code> (solves the diode–resistor circuit via Newton–Raphson, runs finite-difference and bisection checks, saves <code>numerical_convergence.png</code>)</li>
+      <li><strong>Machine Learning Script:</strong> <code>code/model.py</code> (reads <code>data/airfoil_self_noise.dat</code>, runs 5-fold CV and test evaluation for 3 models, saves <code>model_comparison.png</code>)</li>
+      <li><strong>Dataset Documentation:</strong> <code>data/README.md</code></li>
+      <li><strong>Dependencies:</strong> <code>requirements.txt</code></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Exact Reproduction Commands</h2>
+    <p>From the root folder of the repository, install dependencies and run both scripts:</p>
+    <pre><code>pip install -r requirements.txt
+python code/numerical.py
+python code/model.py</code></pre>
+    <p>Every number reported on <a href="numerical.html">numerical.html</a> and <a href="model.html">model.html</a> is printed directly by these two scripts.</p>
+  </section>
+
+  <section>
+    <h2>3. Software Versions</h2>
+    <ul>
+      <li>Python 3.14.7</li>
+      <li>NumPy 2.5.5</li>
+      <li>scikit-learn 1.9.1</li>
+      <li>Matplotlib 3.11.2</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. Sources &amp; AI-Use Statement</h2>
+    <p><strong>Sources:</strong> UCI Machine Learning Repository (<a href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">Airfoil Self-Noise</a>, CC BY 4.0); NumPy, scikit-learn, and Matplotlib official documentation.</p>
+    <p><strong>AI-use statement:</strong> Google Gemini assisted in drafting the Python scripts, HTML layout, and documentation. All scripts were executed locally and verified against terminal outputs.</p>
+  </section>
 </body>
 </html>

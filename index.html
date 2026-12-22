@@ -2,16 +2,67 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>EEE213 Project</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EEE213 Term Project — Fikri Çetinkaya</title>
+  <style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 900px; margin: 0 auto; padding: 24px; line-height: 1.6; color: #1e293b; background: #f8fafc; }
+  header { border-bottom: 2px solid #e2e8f0; padding-bottom: 16px; margin-bottom: 24px; }
+  nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  nav a { text-decoration: none; background: #1e293b; color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 14px; }
+  nav a:hover { background: #334155; }
+  section { background: #fff; padding: 20px 24px; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 20px; }
+  h1, h2, h3 { color: #0f172a; margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+  th { background: #f1f5f9; }
+  code, pre { background: #f1f5f9; border-radius: 6px; font-family: Consolas, monospace; }
+  code { padding: 2px 6px; }
+  pre { padding: 12px; overflow-x: auto; }
+  img { max-width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
+  .caption { font-size: 13px; color: #475569; margin-top: 6px; }
+</style>
 </head>
-<body style="font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; line-height: 1.6;">
-  <h1>EEE213 — Project Site</h1>
-  <p>Welcome to my EEE213 course project page.</p>
-  <ul>
-    <li><a href="numerical.html">Numerical Problem</a></li>
-    <li><a href="data-model.html">Data and Model</a></li>
-    <li><a href="presentation.html">Presentation</a></li>
-    <li><a href="code.html">Code</a></li>
-  </ul>
+<body>
+  <header>
+    <h1>EEE213 Individual Term Project</h1>
+    <p><strong>Author:</strong> Fikri Çetinkaya — Electrical and Electronics Engineering, İzmir Kâtip Çelebi University</p>
+    
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="numerical.html">Numerical Problem</a>
+    <a href="model.html">Data &amp; ML Models</a>
+    <a href="presentation.html">Presentation</a>
+    <a href="code.html">Code &amp; Reproduction</a>
+  </nav>
+
+  </header>
+
+  <section>
+    <h2>Abstract 1 — Numerical Problem: Diode–Resistor DC Operating Point</h2>
+    <p>This part computes the steady-state DC operating point of a series circuit containing a 5.0 V source, a 1000 Ohm resistor, and a Shockley silicon diode (I_S = 1e-12 A, n = 1, V_T = 0.02585 V). Using single-variable Newton–Raphson from V_0 = 0.7 V, the solver converges in 10 iterations to <strong>V_D = 0.57414734 V</strong> and <strong>I_D = 4.425853 mA</strong>. The analytic derivative matches a central finite-difference check (h = 1e-6 V) within 4.50e-11 A/V, and an independent bisection solver on [0.0 V, 1.0 V] agrees within 4.19e-13 V.</p>
+    <p><a href="numerical.html">Go to Numerical Problem page &rarr;</a></p>
+  </section>
+
+  <section>
+    <h2>Abstract 2 — Machine Learning Models: Airfoil Self-Noise Prediction</h2>
+    <p>This part compares three regression models—Linear Regression, k-Nearest Neighbours (k-NN), and Random Forest—on the UCI Airfoil Self-Noise dataset (1,503 rows; 5 aerodynamic features predicting scaled sound pressure level in dB). Using an 80/20 split (1,202 train rows, 301 test rows, seed = 42) with 5-fold cross-validation strictly on the training set, Random Forest (max_depth = None, n_estimators = 200) achieves the best test performance with <strong>Test MAE = 1.300 dB</strong>, <strong>Test RMSE = 1.811 dB</strong>, and <strong>Test R&sup2; = 0.9346</strong>, outperforming k-NN (k = 3, Test MAE = 2.046 dB) and Linear Regression (Test MAE = 3.672 dB).</p>
+    <p><a href="model.html">Go to Data &amp; ML Models page &rarr;</a></p>
+  </section>
+
+  <section>
+    <h2>Project Pages</h2>
+    <ul>
+      <li><a href="numerical.html">Numerical Problem</a> — Diode–resistor model, hand-derived derivative, Newton–Raphson iterations, finite-difference and bisection checks.</li>
+      <li><a href="model.html">Data &amp; ML Models</a> — UCI Airfoil Self-Noise dataset, 5-fold CV tuning, and final test-set comparison of 3 models.</li>
+      <li><a href="presentation.html">Presentation</a> — Week 10 slides and project summary.</li>
+      <li><a href="code.html">Code &amp; Reproduction</a> — Repository scripts, exact run commands, software versions, sources, and AI-use statement.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Sources &amp; AI-Use Statement</h2>
+    <p><strong>Dataset source:</strong> NASA Airfoil Self-Noise dataset, <a href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">UCI Machine Learning Repository</a> (Licence: CC BY 4.0). Software libraries: NumPy, scikit-learn, Matplotlib.</p>
+    <p><strong>AI-use statement:</strong> Google Gemini was used to explain numerical and ML workflow concepts, help structure the Python scripts and HTML pages, and review English phrasing. All scripts were executed locally, and every reported number on this site was verified directly against terminal outputs and independent checks.</p>
+  </section>
 </body>
 </html>
