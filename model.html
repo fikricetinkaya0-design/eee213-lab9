@@ -37,35 +37,38 @@
   </header>
 
   <section>
-    <h2>1. Dataset, Source &amp; Licence</h2>
+    <h2>1. Data Card</h2>
     <ul>
-      <li><strong>Name:</strong> Airfoil Self-Noise (NASA wind-tunnel tests of NACA 0012 airfoils)</li>
+      <li><strong>Dataset:</strong> Airfoil Self-Noise (NASA wind-tunnel tests of NACA 0012 airfoils)</li>
       <li><strong>Source:</strong> <a href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">UCI Machine Learning Repository (Dataset ID 291)</a></li>
       <li><strong>Licence:</strong> CC BY 4.0</li>
-      <li><strong>Size:</strong> 1,503 rows (count), 5 numerical input features, 0 missing values</li>
-      <li><strong>Features (with units):</strong> Frequency (Hz), Angle of attack (degrees), Chord length (m), Free-stream velocity (m/s), Suction side displacement thickness (m)</li>
-      <li><strong>Target (with unit):</strong> Scaled sound pressure level (dB)</li>
+      <li><strong>Size:</strong> 1,503 rows (count), 5 numerical features, 1 continuous target, 0 missing values (count)</li>
+      <li><strong>Features (with units):</strong> Frequency (200 to 20,000 Hz), Angle of attack (0 to 22.2 deg), Chord length (0.0254 to 0.3048 m), Free-stream velocity (31.7 to 71.3 m/s), Suction side displacement thickness (0.00040068 to 0.058411 m)</li>
+      <li><strong>Target (with unit):</strong> Scaled sound pressure level (103.38 to 140.99 dB; mean 124.84 dB, std 6.90 dB)</li>
     </ul>
   </section>
 
   <section>
-    <h2>2. Experimental Setup &amp; Leakage Prevention</h2>
-    <p>The dataset is split once into <strong>1,202 training rows (80%)</strong> and <strong>301 test rows (20%)</strong> using fixed random seed <code>42</code>. All hyperparameter tuning uses <strong>5-fold cross-validation</strong> (shuffled, seed = 42) on the training set only, optimizing Mean Absolute Error (MAE, in dB).</p>
+    <h2>2. EDA Decisions</h2>
     <ul>
-      <li><strong>Linear Regression:</strong> Baseline linear model with no tuned hyperparameters.</li>
-      <li><strong>k-Nearest Neighbours (k-NN):</strong> Feature standardization (<code>StandardScaler</code>) is placed inside a scikit-learn <code>Pipeline</code> so scaling parameters are fit only on training folds. Candidate values <code>k &isin; {3, 5, 7, 9, 11, 15}</code> were evaluated by 5-fold CV; <code>n_neighbors = 3</code> gave the lowest CV MAE.</li>
-      <li><strong>Random Forest:</strong> Ensemble of <code>n_estimators = 200</code> trees (seed = 42). Candidate depths <code>max_depth &isin; {None, 10, 15, 20}</code> were evaluated by 5-fold CV; <code>max_depth = None</code> gave the lowest CV MAE.</li>
+      <li><strong>Missing values:</strong> Zero missing entries were found across all 1,503 rows, so no imputation or row deletion is needed.</li>
+      <li><strong>Feature scales:</strong> Input ranges span six orders of magnitude (from 0.0004 m to 20,000 Hz), so distance- and coefficient-sensitive models (Linear Regression and k-NN) are wrapped with <code>StandardScaler</code> inside a scikit-learn <code>Pipeline</code>.</li>
+      <li><strong>Metric choice:</strong> Because the target is continuous sound pressure level in dB with no severe corrupted outliers, Mean Absolute Error (MAE, in dB) is used as the primary metric alongside RMSE (dB) and R&sup2; (dimensionless).</li>
     </ul>
-    <p>Each selected model was refit on all 1,202 training rows and evaluated <strong>once</strong> on the held-out 301 test rows.</p>
   </section>
 
   <section>
-    <h2>3. Model Comparison Results</h2>
+    <h2>3. Split Rule, Pipelines &amp; Tuning</h2>
+    <p>The dataset is split once into <strong>1,202 training rows (80%, count)</strong> and <strong>301 test rows (20%, count)</strong> using fixed random seed <code>42</code>. All hyperparameter selection uses <strong>5-fold cross-validation</strong> (shuffled, seed = 42) strictly on the training set. Every model is wrapped in a scikit-learn <code>Pipeline</code>: Dummy baseline (<code>strategy=mean</code>), Linear Regression (<code>StandardScaler</code>, no tuned hyperparameters), k-NN (<code>StandardScaler</code>, <code>k &isin; {3, 5, 7, 9, 11, 15}</code> &rarr; best <code>n_neighbors = 3</code>), and Random Forest (<code>n_estimators = 200</code>, <code>max_depth &isin; {None, 10, 15, 20}</code> &rarr; best <code>max_depth = None</code>). Each finalized pipeline is refit on all 1,202 training rows and evaluated <strong>once</strong> on the held-out 301 test rows.</p>
+  </section>
+
+  <section>
+    <h2>4. Unified Results Table &amp; Chosen Model</h2>
     <table>
       <thead>
         <tr>
           <th>Model</th>
-          <th>Tuned Hyperparameters</th>
+          <th>Hyperparameters</th>
           <th>5-Fold CV MAE (Train, dB)</th>
           <th>Test MAE (dB)</th>
           <th>Test RMSE (dB)</th>
@@ -74,8 +77,16 @@
       </thead>
       <tbody>
         <tr>
+          <td>Dummy (baseline)</td>
+          <td>strategy = mean</td>
+          <td>5.597 &plusmn; 0.283</td>
+          <td>5.792</td>
+          <td>7.081</td>
+          <td>-0.0008</td>
+        </tr>
+        <tr>
           <td>Linear Regression</td>
-          <td>none</td>
+          <td>none (StandardScaler)</td>
           <td>3.791 &plusmn; 0.255</td>
           <td>3.672</td>
           <td>4.704</td>
@@ -83,14 +94,14 @@
         </tr>
         <tr>
           <td>k-NN</td>
-          <td>n_neighbors = 3 (with StandardScaler)</td>
+          <td>n_neighbors = 3 (StandardScaler)</td>
           <td>2.360 &plusmn; 0.199</td>
           <td>2.046</td>
           <td>2.772</td>
           <td>0.8466</td>
         </tr>
         <tr>
-          <td><strong>Random Forest</strong></td>
+          <td><strong>Random Forest (Chosen)</strong></td>
           <td><strong>max_depth = None, n_estimators = 200</strong></td>
           <td><strong>1.411 &plusmn; 0.103</strong></td>
           <td><strong>1.300</strong></td>
@@ -99,20 +110,35 @@
         </tr>
       </tbody>
     </table>
-    <p><img src="model_comparison.png" alt="Test MAE comparison of Linear Regression, k-NN, and Random Forest"></p>
-    <p class="caption"><strong>Figure:</strong> Test-set Mean Absolute Error (y-axis, in dB) for Linear Regression (3.67 dB), k-NN with k = 3 (2.05 dB), and Random Forest with max_depth = None (1.30 dB) evaluated on 301 held-out test rows. Nonlinear models substantially reduce prediction error compared to the linear baseline.</p>
+    <p><strong>Chosen model:</strong> Random Forest (<code>max_depth = None</code>, <code>n_estimators = 200</code>) is selected because it achieves the lowest 5-fold CV MAE (1.411 &plusmn; 0.103 dB) and cuts Test MAE from 5.792 dB (Dummy) and 3.672 dB (Linear Regression) down to 1.300 dB (Test R&sup2; = 0.9346).</p>
+    <p><img src="model_comparison.png" alt="Test MAE comparison of Dummy, Linear Regression, k-NN, and Random Forest"></p>
+    <p class="caption"><strong>Figure 1:</strong> Held-out Test MAE (dB) across all four pipelines on 301 test rows (count).</p>
   </section>
 
   <section>
-    <h2>4. Interpretation &amp; Limitations</h2>
-    <p><strong>Physical finding:</strong> Airfoil self-noise depends nonlinearly on frequency, angle of attack, and boundary-layer thickness. Linear regression captures only global linear trends (Test R&sup2; = 0.5583, Test MAE = 3.672 dB). Scaled k-NN (k = 3) captures local neighborhoods and cuts Test MAE to 2.046 dB (R&sup2; = 0.8466). Random Forest captures multi-feature interactions best, achieving Test MAE = 1.300 dB and Test R&sup2; = 0.9346, consistent with its lowest 5-fold CV error (1.411 &plusmn; 0.103 dB).</p>
-    <p><strong>Limitation:</strong> Because the dataset comes from controlled NASA wind-tunnel tests on a limited set of NACA 0012 airfoil sizes and flow speeds, tree-based models like Random Forest cannot extrapolate reliably beyond the observed aerodynamic range or to different airfoil profiles.</p>
+    <h2>5. Diagnostics for Chosen Model (Random Forest)</h2>
+
+    <h3>5.1 Learning Curve (Variance-Limited)</h3>
+    <p>As training size increases from 192 to 961 rows (count), 5-fold CV MAE drops steadily from <strong>2.744 dB</strong> to <strong>1.416 dB</strong> while training MAE stays low at <strong>0.521 dB</strong> (a 0.895 dB gap). Because validation error is still decreasing and remains well above training error, the model is <strong>limited by variance</strong> and would benefit from additional wind-tunnel data.</p>
+    <p><img src="learning_curve.png" alt="Learning curve for Random Forest"></p>
+    <p class="caption"><strong>Figure 2:</strong> 5-fold CV learning curve showing training vs. validation MAE (dB) across training set sizes.</p>
+
+    <h3>5.2 Residual Analysis</h3>
+    <p>Across the 301 held-out test rows (count), residuals (actual minus predicted) are centered near zero with <strong>mean = -0.219 dB</strong>, <strong>std = 1.797 dB</strong>, <strong>median |residual| = 0.978 dB</strong>, <strong>95th percentile |residual| = 3.987 dB</strong>, and <strong>max |residual| = 7.222 dB</strong>, showing no systematic bias across the predicted sound-pressure range.</p>
+    <p><img src="residuals.png" alt="Residuals vs predicted values for Random Forest"></p>
+    <p class="caption"><strong>Figure 3:</strong> Test-set residuals (dB) versus predicted sound pressure level (dB).</p>
+
+    <h3>5.3 Permutation Importance (20 Repeats)</h3>
+    <p>Shuffling each feature on the test set (20 repeats, count) shows that <strong>Frequency (+5.191 &plusmn; 0.178 dB)</strong> and <strong>Displacement thickness (+4.212 &plusmn; 0.161 dB)</strong> dominate noise prediction, followed by <strong>Chord length (+1.610 &plusmn; 0.114 dB)</strong>, <strong>Velocity (+0.596 &plusmn; 0.048 dB)</strong>, and <strong>Angle of attack (+0.528 &plusmn; 0.042 dB)</strong>.</p>
+    <p><img src="permutation_importance.png" alt="Permutation importance for Random Forest"></p>
+    <p class="caption"><strong>Figure 4:</strong> Test MAE increase (dB) when each input feature is randomly permuted (20 repeats).</p>
   </section>
 
   <section>
-    <h2>5. Sources &amp; AI-Use Statement</h2>
+    <h2>6. Limitations, Sources &amp; AI-Use Statement</h2>
+    <p><strong>Limitation:</strong> Because the dataset comes from controlled NASA wind-tunnel tests on a limited range of NACA 0012 airfoil geometries and speeds, tree ensembles like Random Forest cannot extrapolate reliably beyond the observed aerodynamic domain.</p>
     <p><strong>Sources:</strong> Brooks, Pope, and Marcolini (1989), NASA Airfoil Self-Noise dataset via <a href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">UCI Machine Learning Repository</a> (CC BY 4.0); scikit-learn documentation.</p>
-    <p><strong>AI-use statement:</strong> Google Gemini assisted with structuring <code>code/model.py</code> and drafting HTML text. All numbers above were generated directly by running <code>python code/model.py</code> locally (Python 3.14.7, NumPy 2.5.5, scikit-learn 1.9.1, Matplotlib 3.11.2).</p>
+    <p><strong>AI-use statement:</strong> Google Gemini assisted in structuring <code>code/model.py</code> and HTML formatting. Every number and figure above was produced directly by running <code>python code/model.py</code> locally (Python 3.14.7, NumPy 2.5.5, scikit-learn 1.9.1, Matplotlib 3.11.2).</p>
   </section>
 </body>
 </html>
