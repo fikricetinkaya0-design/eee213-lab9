@@ -17,15 +17,15 @@
   th { background: #f1f5f9; }
   code, pre { background: #f1f5f9; border-radius: 6px; font-family: Consolas, monospace; }
   code { padding: 2px 6px; }
-  pre { padding: 12px; overflow-x: auto; }
+  pre { padding: 12px; overflow-x: auto; font-size: 12.5px; line-height: 1.45; }
   img { max-width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; }
   .caption { font-size: 13px; color: #475569; margin-top: 6px; }
 </style>
 </head>
 <body>
   <header>
-    <h1>Machine Learning Comparison — Airfoil Self-Noise</h1>
-    
+    <h1>Machine Learning Comparison — Electrical Grid Stability</h1>
+
   <nav>
     <a href="index.html">Home</a>
     <a href="numerical.html">Numerical Problem</a>
@@ -39,27 +39,36 @@
   <section>
     <h2>1. Data Card</h2>
     <ul>
-      <li><strong>Dataset:</strong> Airfoil Self-Noise (NASA wind-tunnel tests of NACA 0012 airfoils)</li>
-      <li><strong>Source:</strong> <a href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">UCI Machine Learning Repository (Dataset ID 291)</a></li>
-      <li><strong>Licence:</strong> CC BY 4.0</li>
-      <li><strong>Size:</strong> 1,503 rows (count), 5 numerical features, 1 continuous target, 0 missing values (count)</li>
-      <li><strong>Features (with units):</strong> Frequency (200 to 20,000 Hz), Angle of attack (0 to 22.2 deg), Chord length (0.0254 to 0.3048 m), Free-stream velocity (31.7 to 71.3 m/s), Suction side displacement thickness (0.00040068 to 0.058411 m)</li>
-      <li><strong>Target (with unit):</strong> Scaled sound pressure level (103.38 to 140.99 dB; mean 124.84 dB, std 6.90 dB)</li>
+      <li><strong>Dataset:</strong> Electrical Grid Stability Simulated Data (4-node star electrical grid implementing Decentral Smart Grid Control, donated by Vadim Arzamasov, KIT, 2018)</li>
+      <li><strong>Source:</strong> <a href="https://archive.ics.uci.edu/dataset/471/electrical+grid+stability+simulated+data">UCI Machine Learning Repository (Dataset ID 471)</a> — DOI: <a href="https://doi.org/10.24432/C5PG66">10.24432/C5PG66</a></li>
+      <li><strong>Licence:</strong> Creative Commons Attribution 4.0 International (CC BY 4.0)</li>
+      <li><strong>File &amp; Size:</strong> <code>data/Data_for_UCI_named.csv</code> — 10,000 rows (count), 11 independent predictive numerical features, 1 continuous target (<code>stab</code>), 0 missing values (count)</li>
+      <li><strong>Predictive Features (with units):</strong>
+        <ul>
+          <li><code>tau1</code>–<code>tau4</code>: Reaction time of producer (<code>tau1</code>) and three consumers (<code>tau2</code>–<code>tau4</code>), range 0.50014 to 9.99984 s</li>
+          <li><code>p2</code>–<code>p4</code>: Nominal power consumed by the three consumers, range -1.99994 to -0.50002 s<sup>-2</sup></li>
+          <li><code>g1</code>–<code>g4</code>: Price elasticity coefficient (&gamma;) of producer (<code>g1</code>) and three consumers (<code>g2</code>–<code>g4</code>), range 0.05001 to 0.99998 s<sup>-1</sup></li>
+        </ul>
+      </li>
+      <li><strong>Excluded Columns:</strong> <code>p1</code> (producer power, exactly derived as <code>p1 = |p2 + p3 + p4|</code>, excluded to prevent exact multicollinearity) and <code>stabf</code> (categorical stability label directly thresholded from <code>stab</code>, excluded to prevent target leakage)</li>
+      <li><strong>Target (with unit):</strong> <code>stab</code> — maximal real part of the characteristic equation root (-0.080760 to 0.109403 s<sup>-1</sup>; mean 0.015731 s<sup>-1</sup>, std 0.036917 s<sup>-1</sup>; negative = linearly stable, positive = linearly unstable)</li>
     </ul>
   </section>
 
   <section>
     <h2>2. EDA Decisions</h2>
     <ul>
-      <li><strong>Missing values:</strong> Zero missing entries were found across all 1,503 rows, so no imputation or row deletion is needed.</li>
-      <li><strong>Feature scales:</strong> Input ranges span six orders of magnitude (from 0.0004 m to 20,000 Hz), so distance- and coefficient-sensitive models (Linear Regression and k-NN) are wrapped with <code>StandardScaler</code> inside a scikit-learn <code>Pipeline</code>.</li>
-      <li><strong>Metric choice:</strong> Because the target is continuous sound pressure level in dB with no severe corrupted outliers, Mean Absolute Error (MAE, in dB) is used as the primary metric alongside RMSE (dB) and R&sup2; (dimensionless).</li>
+      <li><strong>Missing values:</strong> Zero missing entries exist across all 10,000 rows, so no imputation or row dropping is required.</li>
+      <li><strong>Leakage &amp; collinearity prevention:</strong> The categorical column <code>stabf</code> is a deterministic sign threshold of <code>stab</code> and is dropped immediately. Producer power <code>p1 = |p2 + p3 + p4|</code> is an exact linear combination of <code>p2</code>, <code>p3</code>, and <code>p4</code> (maximum discrepancy &lt; 10<sup>-14</sup>) and is excluded, leaving the 11 independent predictive features documented by UCI.</li>
+      <li><strong>Feature scaling:</strong> Because reaction times (~0.5–10 s), power terms (~-2.0 to -0.5 s<sup>-2</sup>), and elasticity gains (~0.05–1.0 s<sup>-1</sup>) span different ranges and units, scale-sensitive models (Linear Regression, Ridge, and k-NN) are wrapped with <code>StandardScaler</code> inside a scikit-learn <code>Pipeline</code> so scaling parameters are fit strictly inside each CV fold.</li>
+      <li><strong>Metric choice:</strong> Mean Absolute Error (MAE, in s<sup>-1</sup>) is used as the primary model-selection metric because it directly measures average absolute error in the stability eigenvalue root, reported alongside RMSE (s<sup>-1</sup>) and R&sup2; (dimensionless).</li>
     </ul>
   </section>
 
   <section>
     <h2>3. Split Rule, Pipelines &amp; Tuning</h2>
-    <p>The dataset is split once into <strong>1,202 training rows (80%, count)</strong> and <strong>301 test rows (20%, count)</strong> using fixed random seed <code>42</code>. All hyperparameter selection uses <strong>5-fold cross-validation</strong> (shuffled, seed = 42) strictly on the training set. Every model is wrapped in a scikit-learn <code>Pipeline</code>: Dummy baseline (<code>strategy=mean</code>), Linear Regression (<code>StandardScaler</code>, no tuned hyperparameters), k-NN (<code>StandardScaler</code>, <code>k &isin; {3, 5, 7, 9, 11, 15}</code> &rarr; best <code>n_neighbors = 3</code>), and Random Forest (<code>n_estimators = 200</code>, <code>max_depth &isin; {None, 10, 15, 20}</code> &rarr; best <code>max_depth = None</code>). Each finalized pipeline is refit on all 1,202 training rows and evaluated <strong>once</strong> on the held-out 301 test rows.</p>
+    <p>The dataset is split once into <strong>8,000 training rows (80%, count)</strong> and <strong>2,000 test rows (20%, count)</strong> using fixed random seed <code>42</code>. The test set is held completely untouched until all model and hyperparameter choices are finalized. All hyperparameter tuning and model selection use <strong>5-fold cross-validation</strong> (<code>KFold(n_splits=5, shuffle=True, random_state=42)</code>) strictly on the 8,000 training rows.</p>
+    <p>Six models (Dummy baseline + five regressors) are evaluated inside scikit-learn <code>Pipeline</code> wrappers: Dummy baseline (<code>strategy=mean</code>), Linear Regression (<code>StandardScaler</code>), Ridge (<code>StandardScaler</code>, <code>alpha &isin; {0.01, 0.1, 1.0, 10.0, 100.0}</code> &rarr; best <code>alpha = 0.01</code>), k-NN (<code>StandardScaler</code>, <code>k &isin; {3, 5, 7, 9, 11, 15, 21}</code> &rarr; best <code>n_neighbors = 9</code>), Random Forest (<code>n_estimators = 200</code>, <code>max_depth &isin; {10, 15, 20, None}</code> &rarr; best <code>max_depth = 20</code>), and HistGradientBoosting (<code>max_iter = 300</code>, <code>max_depth &isin; {4, 6, 8, None}</code>, <code>learning_rate &isin; {0.05, 0.1, 0.2}</code> &rarr; best <code>max_depth = None, learning_rate = 0.1</code>). Each finalized pipeline is refit on all 8,000 training rows and evaluated <strong>once</strong> on the 2,000 held-out test rows.</p>
   </section>
 
   <section>
@@ -69,76 +78,156 @@
         <tr>
           <th>Model</th>
           <th>Hyperparameters</th>
-          <th>5-Fold CV MAE (Train, dB)</th>
-          <th>Test MAE (dB)</th>
-          <th>Test RMSE (dB)</th>
+          <th>5-Fold CV MAE (Train, s<sup>-1</sup>)</th>
+          <th>Test MAE (s<sup>-1</sup>)</th>
+          <th>Test RMSE (s<sup>-1</sup>)</th>
           <th>Test R&sup2; (dimensionless)</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td>Dummy (baseline)</td>
+          <td>Dummy (mean)</td>
           <td>strategy = mean</td>
-          <td>5.597 &plusmn; 0.283</td>
-          <td>5.792</td>
-          <td>7.081</td>
-          <td>-0.0008</td>
+          <td>0.03128 &plusmn; 0.00057</td>
+          <td>0.03133</td>
+          <td>0.03685</td>
+          <td>-0.0012</td>
         </tr>
         <tr>
           <td>Linear Regression</td>
           <td>none (StandardScaler)</td>
-          <td>3.791 &plusmn; 0.255</td>
-          <td>3.672</td>
-          <td>4.704</td>
-          <td>0.5583</td>
+          <td>0.01743 &plusmn; 0.00036</td>
+          <td>0.01757</td>
+          <td>0.02196</td>
+          <td>0.6445</td>
+        </tr>
+        <tr>
+          <td>Ridge</td>
+          <td>alpha = 0.01 (StandardScaler)</td>
+          <td>0.01743 &plusmn; 0.00036</td>
+          <td>0.01757</td>
+          <td>0.02196</td>
+          <td>0.6445</td>
         </tr>
         <tr>
           <td>k-NN</td>
-          <td>n_neighbors = 3 (StandardScaler)</td>
-          <td>2.360 &plusmn; 0.199</td>
-          <td>2.046</td>
-          <td>2.772</td>
-          <td>0.8466</td>
+          <td>n_neighbors = 9 (StandardScaler)</td>
+          <td>0.01297 &plusmn; 0.00011</td>
+          <td>0.01233</td>
+          <td>0.01620</td>
+          <td>0.8066</td>
         </tr>
         <tr>
-          <td><strong>Random Forest (Chosen)</strong></td>
-          <td><strong>max_depth = None, n_estimators = 200</strong></td>
-          <td><strong>1.411 &plusmn; 0.103</strong></td>
-          <td><strong>1.300</strong></td>
-          <td><strong>1.811</strong></td>
-          <td><strong>0.9346</strong></td>
+          <td>Random Forest</td>
+          <td>max_depth = 20, n_estimators = 200</td>
+          <td>0.00916 &plusmn; 0.00032</td>
+          <td>0.00917</td>
+          <td>0.01196</td>
+          <td>0.8946</td>
+        </tr>
+        <tr>
+          <td><strong>HistGradientBoosting (Chosen)</strong></td>
+          <td><strong>max_depth = None, learning_rate = 0.1, max_iter = 300</strong></td>
+          <td><strong>0.00598 &plusmn; 0.00014</strong></td>
+          <td><strong>0.00597</strong></td>
+          <td><strong>0.00807</strong></td>
+          <td><strong>0.9520</strong></td>
         </tr>
       </tbody>
     </table>
-    <p><strong>Chosen model:</strong> Random Forest (<code>max_depth = None</code>, <code>n_estimators = 200</code>) is selected because it achieves the lowest 5-fold CV MAE (1.411 &plusmn; 0.103 dB) and cuts Test MAE from 5.792 dB (Dummy) and 3.672 dB (Linear Regression) down to 1.300 dB (Test R&sup2; = 0.9346).</p>
-    <p><img src="model_comparison.png" alt="Test MAE comparison of Dummy, Linear Regression, k-NN, and Random Forest"></p>
-    <p class="caption"><strong>Figure 1:</strong> Held-out Test MAE (dB) across all four pipelines on 301 test rows (count).</p>
+    <p><strong>Chosen model:</strong> HistGradientBoosting (<code>max_depth = None</code>, <code>learning_rate = 0.1</code>, <code>max_iter = 300</code>) is selected strictly by lowest 5-fold CV MAE (<strong>0.00598 &plusmn; 0.00014 s<sup>-1</sup></strong>). On the held-out test set, it cuts MAE by 80.9% compared to Dummy (0.03133 s<sup>-1</sup>) and 66.0% compared to Linear/Ridge Regression (0.01757 s<sup>-1</sup>), reaching <strong>Test MAE = 0.00597 s<sup>-1</sup></strong>, <strong>Test RMSE = 0.00807 s<sup>-1</sup></strong>, and <strong>Test R&sup2; = 0.9520</strong>.</p>
+    <p><img src="model_comparison.png" alt="Test MAE comparison across Dummy, Linear Regression, Ridge, k-NN, Random Forest, and HistGradientBoosting"></p>
+    <p class="caption"><strong>Figure 1:</strong> Held-out Test MAE (s<sup>-1</sup>) across all six pipelines on 2,000 test rows (count).</p>
   </section>
 
   <section>
-    <h2>5. Diagnostics for Chosen Model (Random Forest)</h2>
+    <h2>5. Diagnostics for Chosen Model (HistGradientBoosting)</h2>
 
     <h3>5.1 Learning Curve (Variance-Limited)</h3>
-    <p>As training size increases from 192 to 961 rows (count), 5-fold CV MAE drops steadily from <strong>2.744 dB</strong> to <strong>1.416 dB</strong> while training MAE stays low at <strong>0.521 dB</strong> (a 0.895 dB gap). Because validation error is still decreasing and remains well above training error, the model is <strong>limited by variance</strong> and would benefit from additional wind-tunnel data.</p>
-    <p><img src="learning_curve.png" alt="Learning curve for Random Forest"></p>
-    <p class="caption"><strong>Figure 2:</strong> 5-fold CV learning curve showing training vs. validation MAE (dB) across training set sizes.</p>
+    <p>As training size increases from 1,280 to 6,400 rows (count), 5-fold CV MAE drops steadily from <strong>0.00827 s<sup>-1</sup></strong> to <strong>0.00598 s<sup>-1</sup></strong> while training MAE rises from <strong>0.00036 s<sup>-1</sup></strong> to <strong>0.00233 s<sup>-1</sup></strong> (narrowing the train–validation gap from 0.00791 to 0.00365 s<sup>-1</sup>). Because validation error is still decreasing and stays above training error, the model remains modestly variance-limited and would benefit from additional simulated grid states.</p>
+    <p><img src="learning_curve.png" alt="Learning curve for HistGradientBoosting"></p>
+    <p class="caption"><strong>Figure 2:</strong> 5-fold CV learning curve showing training vs. validation MAE (s<sup>-1</sup>) across training set sizes.</p>
 
     <h3>5.2 Residual Analysis</h3>
-    <p>Across the 301 held-out test rows (count), residuals (actual minus predicted) are centered near zero with <strong>mean = -0.219 dB</strong>, <strong>std = 1.797 dB</strong>, <strong>median |residual| = 0.978 dB</strong>, <strong>95th percentile |residual| = 3.987 dB</strong>, and <strong>max |residual| = 7.222 dB</strong>, showing no systematic bias across the predicted sound-pressure range.</p>
-    <p><img src="residuals.png" alt="Residuals vs predicted values for Random Forest"></p>
-    <p class="caption"><strong>Figure 3:</strong> Test-set residuals (dB) versus predicted sound pressure level (dB).</p>
+    <p>Across the 2,000 held-out test rows (count), residuals (actual minus predicted) are centered tightly at zero with <strong>mean = -0.00003 s<sup>-1</sup></strong>, <strong>std = 0.00807 s<sup>-1</sup></strong>, <strong>median |residual| = 0.00444 s<sup>-1</sup></strong>, <strong>95th percentile |residual| = 0.01684 s<sup>-1</sup></strong>, and <strong>max |residual| = 0.04146 s<sup>-1</sup></strong>. Error spread is slightly wider in the negative (stable) region than in the high-positive (unstable) tail, with no systematic bias.</p>
+    <p><img src="residuals.png" alt="Residuals vs predicted values for HistGradientBoosting"></p>
+    <p class="caption"><strong>Figure 3:</strong> Test-set residuals (s<sup>-1</sup>) versus predicted stability root <code>stab</code> (s<sup>-1</sup>).</p>
 
     <h3>5.3 Permutation Importance (20 Repeats)</h3>
-    <p>Shuffling each feature on the test set (20 repeats, count) shows that <strong>Frequency (+5.191 &plusmn; 0.178 dB)</strong> and <strong>Displacement thickness (+4.212 &plusmn; 0.161 dB)</strong> dominate noise prediction, followed by <strong>Chord length (+1.610 &plusmn; 0.114 dB)</strong>, <strong>Velocity (+0.596 &plusmn; 0.048 dB)</strong>, and <strong>Angle of attack (+0.528 &plusmn; 0.042 dB)</strong>.</p>
-    <p><img src="permutation_importance.png" alt="Permutation importance for Random Forest"></p>
-    <p class="caption"><strong>Figure 4:</strong> Test MAE increase (dB) when each input feature is randomly permuted (20 repeats).</p>
+    <p>Permuting each feature on the 2,000 test rows (20 repeats) reveals a sharp physical separation: reaction times (<code>tau1</code>: <strong>+0.01015 &plusmn; 0.00027 s<sup>-1</sup></strong>, <code>tau4</code>: +0.00982, <code>tau2</code>: +0.00961, <code>tau3</code>: +0.00939 s<sup>-1</sup>) and price elasticity gains (<code>g1</code>: +0.00925, <code>g2</code>: +0.00921, <code>g3</code>: +0.00916, <code>g4</code>: +0.00902 s<sup>-1</sup>) dominate stability prediction almost symmetrically, whereas nominal consumer powers (<code>p2</code>: +0.00001, <code>p4</code>: +0.00000, <code>p3</code>: -0.00000 s<sup>-1</sup>) have virtually zero effect—consistent with the underlying DSGC linearized stability equations.</p>
+    <p><img src="permutation_importance.png" alt="Permutation importance for HistGradientBoosting"></p>
+    <p class="caption"><strong>Figure 4:</strong> Test MAE increase (s<sup>-1</sup>) when each input feature is randomly permuted (20 repeats).</p>
   </section>
 
   <section>
-    <h2>6. Limitations, Sources &amp; AI-Use Statement</h2>
-    <p><strong>Limitation:</strong> Because the dataset comes from controlled NASA wind-tunnel tests on a limited range of NACA 0012 airfoil geometries and speeds, tree ensembles like Random Forest cannot extrapolate reliably beyond the observed aerodynamic domain.</p>
-    <p><strong>Sources:</strong> Brooks, Pope, and Marcolini (1989), NASA Airfoil Self-Noise dataset via <a href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">UCI Machine Learning Repository</a> (CC BY 4.0); scikit-learn documentation.</p>
-    <p><strong>AI-use statement:</strong> Google Gemini assisted in structuring <code>code/model.py</code> and HTML formatting. Every number and figure above was produced directly by running <code>python code/model.py</code> locally (Python 3.14.7, NumPy 2.5.5, scikit-learn 1.9.1, Matplotlib 3.11.2).</p>
+    <h2>6. Real Terminal Output (<code>python code/model.py</code>)</h2>
+    <pre><code>=== EDA Summary ===
+Dataset: Electrical Grid Stability Simulated Data (UCI ID 471)
+Total rows: 10000 | Train: 8000 | Test: 2000 | Seed: 42
+Predictive features used: 11 (excluded derived p1 and target label stabf)
+Missing values: 0
+Target (stab) range: -0.080760 to 0.109403 s^-1 (mean 0.015731 s^-1, std 0.036917 s^-1)
+  tau1 (s)  : min=0.50079, max=9.99947
+  tau2 (s)  : min=0.50014, max=9.99984
+  tau3 (s)  : min=0.50079, max=9.99945
+  tau4 (s)  : min=0.50047, max=9.99944
+  p2 (s^-2) : min=-1.99989, max=-0.50011
+  p3 (s^-2) : min=-1.99994, max=-0.50007
+  p4 (s^-2) : min=-1.99993, max=-0.50002
+  g1 (s^-1) : min=0.05001, max=0.99994
+  g2 (s^-1) : min=0.05005, max=0.99994
+  g3 (s^-1) : min=0.05005, max=0.99998
+  g4 (s^-1) : min=0.05003, max=0.99993
+
+=== Model Comparison (5-fold CV &amp; Held-Out Test) ===
+Dummy (mean) | strategy=mean
+  CV MAE: 0.03128 +- 0.00057 s^-1 | Test MAE: 0.03133 s^-1 | RMSE: 0.03685 s^-1 | R^2: -0.0012
+Linear Regression | none (StandardScaler)
+  CV MAE: 0.01743 +- 0.00036 s^-1 | Test MAE: 0.01757 s^-1 | RMSE: 0.02196 s^-1 | R^2: 0.6445
+Ridge (alpha=0.01) | alpha=0.01 (StandardScaler)
+  CV MAE: 0.01743 +- 0.00036 s^-1 | Test MAE: 0.01757 s^-1 | RMSE: 0.02196 s^-1 | R^2: 0.6445
+k-NN (k=9) | n_neighbors=9 (StandardScaler)
+  CV MAE: 0.01297 +- 0.00011 s^-1 | Test MAE: 0.01233 s^-1 | RMSE: 0.01620 s^-1 | R^2: 0.8066
+Random Forest (max_depth=20) | max_depth=20, n_estimators=200
+  CV MAE: 0.00916 +- 0.00032 s^-1 | Test MAE: 0.00917 s^-1 | RMSE: 0.01196 s^-1 | R^2: 0.8946
+HistGradientBoosting (depth=None, lr=0.1) | max_depth=None, learning_rate=0.1, max_iter=300 &lt;-- CHOSEN (lowest CV MAE)
+  CV MAE: 0.00598 +- 0.00014 s^-1 | Test MAE: 0.00597 s^-1 | RMSE: 0.00807 s^-1 | R^2: 0.9520
+
+Selected best model (by 5-fold CV MAE): HistGradientBoosting (depth=None, lr=0.1)
+
+=== Diagnostic 1: Learning Curve (HistGradientBoosting (depth=None, lr=0.1), 5-fold CV) ===
+  n_train=1280 | Train MAE: 0.00036 s^-1 | Val MAE: 0.00827 s^-1 | Gap: 0.00791 s^-1
+  n_train=2560 | Train MAE: 0.00107 s^-1 | Val MAE: 0.00704 s^-1 | Gap: 0.00597 s^-1
+  n_train=3840 | Train MAE: 0.00160 s^-1 | Val MAE: 0.00645 s^-1 | Gap: 0.00485 s^-1
+  n_train=5120 | Train MAE: 0.00198 s^-1 | Val MAE: 0.00624 s^-1 | Gap: 0.00426 s^-1
+  n_train=6400 | Train MAE: 0.00233 s^-1 | Val MAE: 0.00598 s^-1 | Gap: 0.00365 s^-1
+
+=== Diagnostic 2: Residual Analysis (HistGradientBoosting (depth=None, lr=0.1), 2000 test rows) ===
+  Mean residual: -0.00003 s^-1 | Std: 0.00807 s^-1
+  Median |res|: 0.00444 s^-1 | 95th pct |res|: 0.01684 s^-1 | Max |res|: 0.04146 s^-1
+
+=== Diagnostic 3: Permutation Importance (HistGradientBoosting (depth=None, lr=0.1), Test MAE increase in s^-1, 20 repeats) ===
+  tau1 (s)  : +0.01015 +- 0.00027 s^-1
+  tau4 (s)  : +0.00982 +- 0.00022 s^-1
+  tau2 (s)  : +0.00961 +- 0.00022 s^-1
+  tau3 (s)  : +0.00939 +- 0.00020 s^-1
+  g1 (s^-1) : +0.00925 +- 0.00018 s^-1
+  g2 (s^-1) : +0.00921 +- 0.00028 s^-1
+  g3 (s^-1) : +0.00916 +- 0.00021 s^-1
+  g4 (s^-1) : +0.00902 +- 0.00019 s^-1
+  p2 (s^-2) : +0.00001 +- 0.00001 s^-1
+  p4 (s^-2) : +0.00000 +- 0.00002 s^-1
+  p3 (s^-2) : -0.00000 +- 0.00001 s^-1
+
+Saved figures: model_comparison.png, learning_curve.png, residuals.png, permutation_importance.png
+Versions: Python 3.11.2, NumPy 2.1.3, scikit-learn 1.9.1, Matplotlib 3.10.1</code></pre>
+  </section>
+
+  <section>
+    <h2>7. Limitations, Sources &amp; AI-Use Statement</h2>
+    <p><strong>Limitation:</strong> The dataset is simulated from an idealized 4-node star grid with fixed averaging time (2 s), coupling strength (8 s<sup>-2</sup>), and damping (0.1 s<sup>-1</sup>). Consequently, tree-based models trained here cannot extrapolate directly to larger meshed power grids, different damping/coupling regimes, or real-world measurement noise without retraining.</p>
+    <p><strong>Sources:</strong> Arzamasov, V. (2018), Electrical Grid Stability Simulated Data [Dataset], <a href="https://archive.ics.uci.edu/dataset/471/electrical+grid+stability+simulated+data">UCI Machine Learning Repository</a> (DOI: 10.24432/C5PG66, Licence: CC BY 4.0); Schäfer, B., et al. (2016), "Taming instabilities in power grid networks by decentralized control", <em>EPJ Special Topics</em> 225.3, 569–582; scikit-learn documentation.</p>
+    <p><strong>AI-use statement:</strong> Google Gemini assisted in updating <code>code/model.py</code>, structuring the 6-model CV pipeline, and formatting this HTML report. Every number, table entry, terminal log, and figure above was produced directly by executing <code>python code/model.py</code> (Python 3.11.2, NumPy 2.1.3, scikit-learn 1.9.1, Matplotlib 3.10.1).</p>
   </section>
 </body>
 </html>
