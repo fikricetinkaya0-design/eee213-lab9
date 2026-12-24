@@ -26,7 +26,7 @@
   <header>
     <h1>EEE213 Individual Term Project</h1>
     <p><strong>Author:</strong> Fikri Çetinkaya — Electrical and Electronics Engineering, İzmir Kâtip Çelebi University</p>
-    
+
   <nav>
     <a href="index.html">Home</a>
     <a href="numerical.html">Numerical Problem</a>
@@ -44,8 +44,8 @@
   </section>
 
   <section>
-    <h2>Abstract 2 — Machine Learning Models: Airfoil Self-Noise Prediction</h2>
-    <p>This part compares three regression models—Linear Regression, k-Nearest Neighbours (k-NN), and Random Forest—on the UCI Airfoil Self-Noise dataset (1,503 rows; 5 aerodynamic features predicting scaled sound pressure level in dB). Using an 80/20 split (1,202 train rows, 301 test rows, seed = 42) with 5-fold cross-validation strictly on the training set, Random Forest (max_depth = None, n_estimators = 200) achieves the best test performance with <strong>Test MAE = 1.300 dB</strong>, <strong>Test RMSE = 1.811 dB</strong>, and <strong>Test R&sup2; = 0.9346</strong>, outperforming k-NN (k = 3, Test MAE = 2.046 dB) and Linear Regression (Test MAE = 3.672 dB).</p>
+    <h2>Abstract 2 — Machine Learning Models: Electrical Grid Stability Prediction</h2>
+    <p>This part compares six regression pipelines—Dummy (mean baseline), Linear Regression, Ridge, k-Nearest Neighbours (k-NN), Random Forest, and HistGradientBoosting—on the UCI Electrical Grid Stability Simulated Data dataset (10,000 rows; 11 independent physical features predicting the characteristic equation stability root <code>stab</code> in s<sup>-1</sup>). Using a fixed 80/20 split (8,000 train rows, 2,000 test rows, seed = 42) with 5-fold cross-validation strictly on the training set, HistGradientBoosting (<code>max_depth = None</code>, <code>learning_rate = 0.1</code>, <code>max_iter = 300</code>) achieves the lowest CV MAE (0.00598 &plusmn; 0.00014 s<sup>-1</sup>) and best held-out test performance with <strong>Test MAE = 0.00597 s<sup>-1</sup></strong>, <strong>Test RMSE = 0.00807 s<sup>-1</sup></strong>, and <strong>Test R&sup2; = 0.9520</strong>, outperforming Random Forest (Test MAE = 0.00917 s<sup>-1</sup>), k-NN (0.01233 s<sup>-1</sup>), Linear/Ridge Regression (0.01757 s<sup>-1</sup>), and Dummy (0.03133 s<sup>-1</sup>).</p>
     <p><a href="model.html">Go to Data &amp; ML Models page &rarr;</a></p>
   </section>
 
@@ -53,7 +53,7 @@
     <h2>Project Pages</h2>
     <ul>
       <li><a href="numerical.html">Numerical Problem</a> — Diode–resistor model, hand-derived derivative, Newton–Raphson iterations, finite-difference and bisection checks.</li>
-      <li><a href="model.html">Data &amp; ML Models</a> — UCI Airfoil Self-Noise dataset, 5-fold CV tuning, and final test-set comparison of 3 models.</li>
+      <li><a href="model.html">Data &amp; ML Models</a> — UCI Electrical Grid Stability dataset (10,000 rows), 5-fold CV tuning, and held-out test comparison of 6 pipelines (Dummy + 5 models) with 4 diagnostic figures.</li>
       <li><a href="presentation.html">Presentation</a> — Week 10 slides and project summary.</li>
       <li><a href="code.html">Code &amp; Reproduction</a> — Repository scripts, exact run commands, software versions, sources, and AI-use statement.</li>
     </ul>
@@ -61,8 +61,8 @@
 
   <section>
     <h2>Sources &amp; AI-Use Statement</h2>
-    <p><strong>Dataset source:</strong> NASA Airfoil Self-Noise dataset, <a href="https://archive.ics.uci.edu/dataset/291/airfoil+self+noise">UCI Machine Learning Repository</a> (Licence: CC BY 4.0). Software libraries: NumPy, scikit-learn, Matplotlib.</p>
-    <p><strong>AI-use statement:</strong> Google Gemini was used to explain numerical and ML workflow concepts, help structure the Python scripts and HTML pages, and review English phrasing. All scripts were executed locally, and every reported number on this site was verified directly against terminal outputs and independent checks.</p>
+    <p><strong>Dataset source:</strong> Arzamasov, V. (2018), <a href="https://archive.ics.uci.edu/dataset/471/electrical+grid+stability+simulated+data">Electrical Grid Stability Simulated Data</a>, UCI Machine Learning Repository (DOI: 10.24432/C5PG66, Licence: CC BY 4.0). Software libraries: NumPy, scikit-learn, Matplotlib.</p>
+    <p><strong>AI-use statement:</strong> Google Gemini was used to explain numerical and ML workflow concepts, help structure the Python scripts and HTML pages, and review English phrasing. All scripts were executed and every reported number on this site was verified directly against terminal outputs and independent checks.</p>
   </section>
 </body>
 </html>
